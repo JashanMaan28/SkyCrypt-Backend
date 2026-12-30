@@ -2,6 +2,7 @@ package neustats
 
 import (
 	"fmt"
+	"maps"
 	neu "skycrypt/src/models/NEU"
 	"skycrypt/src/utility"
 	"strconv"
@@ -47,6 +48,29 @@ func lowestLevels(islands map[string]neu.BestiaryCategory) map[string]int {
 		delete(lowest, name)
 	}
 	return lowest
+}
+
+// mobNames names the mobs whose family is theirs alone, which a mob and its Master Mode version count as. The name of
+// any other family fits none of its mobs: a Young Dragon's is "Dragon".
+func mobNames(islands map[string]neu.BestiaryCategory) map[string]string {
+	names, ambiguous := map[string]string{}, map[string]bool{}
+	for _, island := range islands {
+		for _, family := range island.Mobs {
+			mobs := map[string]bool{}
+			for _, id := range family.Mobs {
+				mob, _, _ := SplitMobID(id)
+				mobs[strings.TrimPrefix(mob, "master_")] = true
+			}
+			for mob := range mobs {
+				if other, seen := names[mob]; len(mobs) > 1 || (seen && other != family.Name) {
+					ambiguous[mob] = true
+				}
+				names[mob] = family.Name
+			}
+		}
+	}
+	maps.DeleteFunc(names, func(mob, _ string) bool { return ambiguous[mob] })
+	return names
 }
 
 // renamedMobs are names 0.28 changed and NEU still has the old way.
@@ -134,6 +158,7 @@ func FormatBestiaryConstants(bestiaryConstants neu.NEUBestiaryRaw) neu.BestiaryC
 	}
 
 	formatted.LowestLevels = lowestLevels(formatted.Islands)
+	formatted.MobNames = mobNames(formatted.Islands)
 
 	return formatted
 }

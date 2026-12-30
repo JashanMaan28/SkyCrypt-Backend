@@ -8,7 +8,7 @@ var WATER_SEA_CREATURES = []string{
 	"sea_guardian",
 	"sea_witch",
 	"sea_archer",
-	"chicken_deep", // Rider Of The Deep
+	"chicken_deep", // Rider of the Deep
 	"catfish",
 	"carrot_king",
 	"agarimoo",

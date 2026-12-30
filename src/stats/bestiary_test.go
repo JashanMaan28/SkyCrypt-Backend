@@ -87,3 +87,30 @@ func TestEpicMythologicalCreaturesCount(t *testing.T) {
 		}
 	}
 }
+
+// Needs a NEU checkout, like TestActivePetStatsMatchesGetPets.
+func TestMobName(t *testing.T) {
+	root := os.Getenv("NEU_REPO_ROOT")
+	if root == "" {
+		t.Skip("NEU_REPO_ROOT not set")
+	}
+	t.Chdir(root)
+	if err := notenoughupdates.ParseNEURepository(); err != nil {
+		t.Fatal(err)
+	}
+
+	for id, want := range map[string]string{
+		"batty_witch":            "Crazy Witch",
+		"gorf":                   "gorF",
+		"sniper_skeleton":        "Sniper",
+		"master_sniper_skeleton": "Master Sniper",
+		"young_dragon":           "Young Dragon", // its family is every dragon
+		"zealot_enderman":        "Zealot",
+		"hellwisp":               "Hellwisp",
+		"someone_new":            "Someone New",
+	} {
+		if got := MobName(id); got != want {
+			t.Errorf("MobName(%q) = %q, want %q", id, got, want)
+		}
+	}
+}

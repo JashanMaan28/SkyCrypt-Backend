@@ -3,14 +3,32 @@ package stats
 import (
 	"fmt"
 	notenoughupdates "skycrypt/src/NotEnoughUpdates"
+	"skycrypt/src/constants"
 	"skycrypt/src/models"
 	neu "skycrypt/src/models/NEU"
 	neustats "skycrypt/src/stats/neu"
+	"skycrypt/src/utility"
 	"slices"
 	"strconv"
+	"strings"
 
 	skycrypttypes "github.com/SkyCryptWebsite/SkyCrypt-Types"
 )
+
+// MobName names the mob an id without a level stands for.
+func MobName(id string) string {
+	if name, ok := constants.MOB_NAMES[id]; ok {
+		return name
+	}
+	mob, master := strings.CutPrefix(id, "master_")
+	if name, ok := notenoughupdates.Constants().Bestiary.MobNames[mob]; ok {
+		if master {
+			return "Master " + name
+		}
+		return name
+	}
+	return utility.TitleCase(id)
+}
 
 // killsByListedID moves kills of a level NEU doesn't list to one it does: the Epic Cretan Bull is cretan_bull_95, and
 // NEU goes from 70 to 150. Levels below the lowest listed one stay out, as those are other mobs: a Blaze Minion's
