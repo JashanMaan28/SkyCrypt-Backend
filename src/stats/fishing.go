@@ -140,10 +140,14 @@ func seaCreatureKills(kills map[string]float64, ids []string) []models.Kill {
 		if name == "" {
 			name = utility.TitleCase(id)
 		}
+		texture := fmt.Sprintf("%s/assets/static/sea_creatures/%s.webp", utility.GetDomain(), id)
+		if head, ok := constants.SEA_CREATURE_HEADS[id]; ok {
+			texture = fmt.Sprintf("%s/api/head/%s", utility.GetDomain(), head)
+		}
 		output = append(output, models.Kill{
 			Id:      id,
 			Name:    name,
-			Texture: fmt.Sprintf("%s/assets/static/sea_creatures/%s.webp", utility.GetDomain(), id),
+			Texture: texture,
 			Amount:  int(count),
 		})
 	}
