@@ -49,6 +49,20 @@ func lowestLevels(islands map[string]neu.BestiaryCategory) map[string]int {
 	return lowest
 }
 
+// renamedMobs are names 0.28 changed and NEU still has the old way.
+var renamedMobs = map[string]string{
+	"Deep Sea Protector": "Outpost Protector",
+	"Guardian Defender":  "Hub Guardian",
+}
+
+func mobName(mob neu.NEUBestiaryRawMob) string {
+	name := utility.GetRawLore(mob.Name)
+	if renamed, ok := renamedMobs[name]; ok {
+		return renamed
+	}
+	return name
+}
+
 func GetTexture(mob neu.NEUBestiaryRawMob) string {
 	if mob.Texture == "" {
 		return fmt.Sprintf("%s/api/item/%s", utility.GetDomain(), mob.Item)
@@ -87,7 +101,7 @@ func FormatBestiaryConstants(bestiaryConstants neu.NEUBestiaryRaw) neu.BestiaryC
 
 				for i, mob := range subcategoryMobs.Mobs {
 					category.Mobs[i] = neu.BestiaryMob{
-						Name:    utility.GetRawLore(mob.Name),
+						Name:    mobName(mob),
 						Texture: GetTexture(mob),
 						Cap:     mob.Cap,
 						Mobs:    mob.Mobs,
@@ -108,7 +122,7 @@ func FormatBestiaryConstants(bestiaryConstants neu.NEUBestiaryRaw) neu.BestiaryC
 
 		for i, mob := range islandData.Mobs {
 			category.Mobs[i] = neu.BestiaryMob{
-				Name:    utility.GetRawLore(mob.Name),
+				Name:    mobName(mob),
 				Texture: GetTexture(mob),
 				Cap:     mob.Cap,
 				Mobs:    mob.Mobs,
