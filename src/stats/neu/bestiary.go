@@ -4,7 +4,50 @@ import (
 	"fmt"
 	neu "skycrypt/src/models/NEU"
 	"skycrypt/src/utility"
+	"strconv"
+	"strings"
 )
+
+// SplitMobID splits a mob id such as "cretan_bull_95" into the mob's name and its level.
+func SplitMobID(id string) (name string, level int, ok bool) {
+	i := strings.LastIndexByte(id, '_')
+	if i <= 0 {
+		return id, 0, false
+	}
+	parsed, err := strconv.ParseUint(id[i+1:], 10, 31)
+	if err != nil {
+		return id, 0, false
+	}
+	return id[:i], int(parsed), true
+}
+
+// lowestLevels finds the lowest level of every mob name. A name two families share is left out, since only the level
+// tells them apart: goblin_50 is a Golden Goblin and goblin_500 a Diamond Goblin.
+func lowestLevels(islands map[string]neu.BestiaryCategory) map[string]int {
+	lowest, families, shared := map[string]int{}, map[string]*neu.BestiaryMob{}, map[string]bool{}
+	for _, island := range islands {
+		for i := range island.Mobs {
+			family := &island.Mobs[i]
+			for _, id := range family.Mobs {
+				name, level, ok := SplitMobID(id)
+				if !ok {
+					continue
+				}
+				if other := families[name]; other != nil && other != family {
+					shared[name] = true
+				}
+				families[name] = family
+				if known, seen := lowest[name]; !seen || level < known {
+					lowest[name] = level
+				}
+			}
+		}
+	}
+	for name := range shared {
+		delete(lowest, name)
+	}
+	return lowest
+}
 
 func GetTexture(mob neu.NEUBestiaryRawMob) string {
 	if mob.Texture == "" {
@@ -75,6 +118,8 @@ func FormatBestiaryConstants(bestiaryConstants neu.NEUBestiaryRaw) neu.BestiaryC
 
 		formatted.Islands[name] = category
 	}
+
+	formatted.LowestLevels = lowestLevels(formatted.Islands)
 
 	return formatted
 }
