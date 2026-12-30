@@ -1,6 +1,15 @@
 package stats
 
-import "testing"
+import (
+	"encoding/json"
+	"slices"
+	"testing"
+
+	"skycrypt/src/constants"
+	"skycrypt/src/models"
+
+	skycrypttypes "github.com/SkyCryptWebsite/SkyCrypt-Types"
+)
 
 func TestAbilityLevelForAddsUpLevelCosts(t *testing.T) {
 	legendary := []int{1, 1, 1, 2, 2, 2, 3, 3, 4, 5}
@@ -25,5 +34,50 @@ func TestAbilityLevelForAddsUpLevelCosts(t *testing.T) {
 				t.Fatalf("abilityLevelFor(%d) = %d, want %d", tt.amount, got, tt.want)
 			}
 		})
+	}
+}
+
+func TestHuntingListsItsTools(t *testing.T) {
+	var known map[string]models.ProcessedHypixelItem
+	if err := json.Unmarshal([]byte(`{
+		"ABYSMAL_LASSO":           {"category": "LASSO", "museum_data": {"category": "HUNTING"}},
+		"BASIC_FISHING_NET":       {"category": "FISHING_NET", "museum_data": {"category": "HUNTING"}},
+		"NEX_TITANUM":             {"category": "AXE", "museum_data": {"category": "HUNTING"}},
+		"RETIA_BASICA":            {"category": "TRAP", "museum_data": {"category": "HUNTING"}},
+		"SMALL_POCKET_BLACK_HOLE": {"category": "DEPLOYABLE", "museum_data": {"category": "HUNTING"}},
+		"TALBOTS_THEODOLITE":      {"museum_data": {"category": "HUNTING"}},
+		"PELT_BELT":               {"category": "BELT", "museum_data": {"category": "HUNTING"}},
+		"FIG_AXE":                 {"category": "AXE", "museum_data": {"category": "FORAGING"}}
+	}`), &known); err != nil {
+		t.Fatal(err)
+	}
+	previous := constants.ItemsSnapshot()
+	constants.SetItems(known)
+	t.Cleanup(func() { constants.SetItems(previous) })
+
+	var items []models.ProcessedItem
+	for id := range known {
+		item := models.ProcessedItem{DisplayName: id}
+		item.Tag = &skycrypttypes.Tag{ExtraAttributes: &skycrypttypes.ExtraAttributes{Id: id}}
+		items = append(items, item)
+	}
+	gear := GetAttributeShards(&skycrypttypes.Member{}, items).Gear
+
+	names := func(items []models.StrippedItem) []string {
+		output := []string{}
+		for _, item := range items {
+			output = append(output, item.DisplayName)
+		}
+		slices.Sort(output)
+		return output
+	}
+	if got, want := names(gear.Tools), []string{"ABYSMAL_LASSO", "BASIC_FISHING_NET", "NEX_TITANUM", "RETIA_BASICA", "SMALL_POCKET_BLACK_HOLE"}; !slices.Equal(got, want) {
+		t.Errorf("tools = %v, want %v", got, want)
+	}
+	if got, want := names(gear.Misc), []string{"TALBOTS_THEODOLITE"}; !slices.Equal(got, want) {
+		t.Errorf("misc = %v, want %v", got, want)
+	}
+	if gear.Equipment.Belt == nil || gear.Equipment.Belt.DisplayName != "PELT_BELT" {
+		t.Errorf("belt = %+v, want the Pelt Belt", gear.Equipment.Belt)
 	}
 }

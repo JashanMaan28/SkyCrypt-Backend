@@ -150,7 +150,7 @@ func GetCombined(
 	farming := GetFarming(userProfile, skillGearItems)
 	fishing := GetFishing(userProfile, skillGearItems)
 	enchanting := GetEnchanting(userProfile)
-	hunting := GetAttributeShards(userProfile)
+	hunting := GetAttributeShards(userProfile, skillGearItems)
 	dungeons := GetDungeons(userProfile)
 	slayer := GetSlayers(userProfile)
 	minions := GetMinions(profile)
