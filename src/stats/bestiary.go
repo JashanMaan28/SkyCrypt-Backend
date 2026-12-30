@@ -1,14 +1,49 @@
 package stats
 
 import (
+	"fmt"
 	notenoughupdates "skycrypt/src/NotEnoughUpdates"
+	"skycrypt/src/constants"
 	"skycrypt/src/models"
 	neu "skycrypt/src/models/NEU"
+	neustats "skycrypt/src/stats/neu"
+	"skycrypt/src/utility"
 	"slices"
 	"strconv"
+	"strings"
 
 	skycrypttypes "github.com/SkyCryptWebsite/SkyCrypt-Types"
 )
+
+// MobName names the mob an id without a level stands for.
+func MobName(id string) string {
+	if name, ok := constants.MOB_NAMES[id]; ok {
+		return name
+	}
+	mob, master := strings.CutPrefix(id, "master_")
+	if name, ok := notenoughupdates.Constants().Bestiary.MobNames[mob]; ok {
+		if master {
+			return "Master " + name
+		}
+		return name
+	}
+	return utility.TitleCase(id)
+}
+
+// killsByListedID moves kills of a level NEU doesn't list to one it does: the Epic Cretan Bull is cretan_bull_95, and
+// NEU goes from 70 to 150. Levels below the lowest listed one stay out, as those are other mobs: a Blaze Minion's
+// blaze_1 is no Crimson Isle Blaze.
+func killsByListedID(kills map[string]int, lowestLevels map[string]int) map[string]int {
+	output := make(map[string]int, len(kills))
+	for id, count := range kills {
+		name, level, _ := neustats.SplitMobID(id)
+		if lowest, ok := lowestLevels[name]; ok && level > lowest {
+			id = fmt.Sprintf("%s_%d", name, lowest)
+		}
+		output[id] += count
+	}
+	return output
+}
 
 func GetBestiaryFamily(userProfile *skycrypttypes.Member, mobName string) *models.BestiaryMobOutput {
 	bestiaryConstants := notenoughupdates.Constants().Bestiary.Islands
@@ -16,7 +51,7 @@ func GetBestiaryFamily(userProfile *skycrypttypes.Member, mobName string) *model
 		return &models.BestiaryMobOutput{}
 	}
 
-	bestiary := userProfile.Bestiary.Kills
+	bestiary := killsByListedID(userProfile.Bestiary.Kills, notenoughupdates.Constants().Bestiary.LowestLevels)
 
 	for _, category := range bestiaryConstants {
 		for _, mob := range category.Mobs {
@@ -33,13 +68,8 @@ func GetBestiaryFamily(userProfile *skycrypttypes.Member, mobName string) *model
 	return &models.BestiaryMobOutput{}
 }
 
-func getCategoryMobs(userProfile *skycrypttypes.Member, mobs []neu.BestiaryMob) []models.BestiaryMobOutput {
+func getCategoryMobs(bestiaryKills map[string]int, mobs []neu.BestiaryMob) []models.BestiaryMobOutput {
 	mobOutputs := make([]models.BestiaryMobOutput, 0)
-	if userProfile.Bestiary == nil {
-		userProfile.Bestiary = &skycrypttypes.Bestiary{Kills: make(map[string]int)}
-	}
-
-	bestiaryKills := userProfile.Bestiary.Kills
 	brackets := notenoughupdates.Constants().Bestiary.Brackets
 	for _, mobData := range mobs {
 		kills := 0
@@ -90,11 +120,16 @@ func GetBestiary(userProfile *skycrypttypes.Member) *models.BestiaryOutput {
 		Categories: make(map[string]models.BestiaryCategoryOutput),
 	}
 
+	if userProfile.Bestiary == nil {
+		userProfile.Bestiary = &skycrypttypes.Bestiary{Kills: make(map[string]int)}
+	}
+	kills := killsByListedID(userProfile.Bestiary.Kills, notenoughupdates.Constants().Bestiary.LowestLevels)
+
 	for categoryId, categoryData := range notenoughupdates.Constants().Bestiary.Islands {
 		categoryData := models.BestiaryCategoryOutput{
 			Name:    categoryData.Name,
 			Texture: categoryData.Texture,
-			Mobs:    getCategoryMobs(userProfile, categoryData.Mobs),
+			Mobs:    getCategoryMobs(kills, categoryData.Mobs),
 		}
 
 		tiers, maxTiers := 0, 0

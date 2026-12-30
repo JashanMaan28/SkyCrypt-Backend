@@ -108,9 +108,36 @@ func getBossCollections(userProfile *skycrypttypes.Member) models.CollectionCate
 	}
 }
 
+// collectionsMember names a member. One whose name is still being looked up has its UUID instead.
+func collectionsMember(memberID string, usernames map[string]string) models.CollectionsMember {
+	username, listed := usernames[memberID]
+	if !listed {
+		return models.CollectionsMember{Username: "Unknown"}
+	}
+	if username == "" {
+		return models.CollectionsMember{UUID: memberID}
+	}
+	return models.CollectionsMember{Username: username}
+}
+
+// membersHidingCollections lists the members Hypixel sends no collections of.
+func membersHidingCollections(profile *skycrypttypes.Profile, usernames map[string]string) []models.CollectionsMember {
+	hidden := []models.CollectionsMember{}
+	for memberID, member := range profile.Members {
+		if member.Collections == nil && !isMemberRemoved(&member) {
+			hidden = append(hidden, collectionsMember(memberID, usernames))
+		}
+	}
+	slices.SortFunc(hidden, func(a, b models.CollectionsMember) int {
+		return cmp.Or(strings.Compare(a.Username, b.Username), strings.Compare(a.UUID, b.UUID))
+	})
+	return hidden
+}
+
 func GetCollections(userProfile *skycrypttypes.Member, profile *skycrypttypes.Profile, usernames map[string]string) *models.CollectionsOutput {
 	output := &models.CollectionsOutput{
-		Categories: map[string]models.CollectionCategory{},
+		Categories:    map[string]models.CollectionCategory{},
+		HiddenMembers: membersHidingCollections(profile, usernames),
 	}
 
 	userCollections := userProfile.Collections
@@ -130,16 +157,10 @@ func GetCollections(userProfile *skycrypttypes.Member, profile *skycrypttypes.Pr
 				memberAmount := memberData.Collections[itemData.Id]
 				totalAmount += memberAmount
 				if memberAmount > 0 {
-					username, listed := usernames[memberId]
-					uuid := ""
-					if !listed {
-						username = "Unknown"
-					} else if username == "" {
-						uuid = memberId
-					}
+					member := collectionsMember(memberId, usernames)
 					amounts = append(amounts, models.CollectionCategoryItemAmount{
-						UUID:     uuid,
-						Username: username,
+						UUID:     member.UUID,
+						Username: member.Username,
 						Amount:   memberAmount,
 					})
 				}

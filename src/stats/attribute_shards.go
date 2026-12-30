@@ -4,6 +4,7 @@ import (
 	"fmt"
 	notenoughupdates "skycrypt/src/NotEnoughUpdates"
 	"skycrypt/src/models"
+	statsItems "skycrypt/src/stats/items"
 	"skycrypt/src/utility"
 	"slices"
 
@@ -37,9 +38,10 @@ func abilityLevelFor(table []int, amount int) int {
 	return len(table)
 }
 
-func GetAttributeShards(userProfile *skycrypttypes.Member) models.AttributeShardsOutput {
+func GetAttributeShards(userProfile *skycrypttypes.Member, skillGearItems []models.ProcessedItem) models.AttributeShardsOutput {
 	output := models.AttributeShardsOutput{
 		Shards:      []models.AttributeShard{},
+		Gear:        statsItems.GetSkillGear("hunting", skillGearItems),
 		MaxUnlocked: len(notenoughupdates.Constants().AttributeShards.Shards) - len(notenoughupdates.Constants().AttributeShards.UnconsumableShards),
 	}
 

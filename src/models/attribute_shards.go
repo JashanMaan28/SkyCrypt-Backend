@@ -6,6 +6,7 @@ type AttributeShardsOutput struct {
 	Syphoned    int              `json:"syphoned"`
 	MaxSyphoned int              `json:"maxSyphoned"`
 	Shards      []AttributeShard `json:"shards"`
+	Gear        SkillGear        `json:"gear"`
 }
 
 type AttributeShard struct {

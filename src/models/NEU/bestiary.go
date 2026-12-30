@@ -89,6 +89,10 @@ func (n *NEUBestiaryRaw) UnmarshalJSON(data []byte) error {
 type BestiaryConstants struct {
 	Brackets map[string][]int
 	Islands  map[string]BestiaryCategory
+	// LowestLevels is the lowest level listed for each mob name. Names two families share are left out.
+	LowestLevels map[string]int
+	// MobNames names the mobs that have a family of their own, by id without the level.
+	MobNames map[string]string
 }
 
 type BestiaryCategory struct {

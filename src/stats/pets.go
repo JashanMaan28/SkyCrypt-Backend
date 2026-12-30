@@ -493,7 +493,7 @@ func getMissingPets(userProfile *skycrypttypes.Member, pets []models.ProcessedPe
 func GetPetScore(pets []models.ProcessedPet) models.PetScore {
 	highestRarity, highestLevel := map[string]int{}, map[string]int{}
 	for _, pet := range pets {
-		if pet.Type == "FRACTURED_MONTEZUMA_SOUL" {
+		if slices.Contains(constants.PETS_WITHOUT_SCORE, pet.Type) || pet.Rarity == "SPECIAL" || pet.Rarity == "VERY_SPECIAL" {
 			continue
 		}
 

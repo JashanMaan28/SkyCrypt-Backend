@@ -14,6 +14,8 @@ var skillToolCategories = map[string]map[string]bool{
 	"FARMING":  {"FARMING_TOOL": true, "AXE": true, "SHEARS": true, "VACUUM": true, "WATERING_CAN": true},
 	"FORAGING": {"AXE": true},
 	"FISHING":  {"FISHING_ROD": true},
+	// Huntaxes are axes, Huntraps traps and Pocket Black Holes deployables.
+	"HUNTING": {"AXE": true, "DEPLOYABLE": true, "FISHING_NET": true, "LASSO": true, "TRAP": true},
 }
 
 // isSkillGearCategory reports whether a museum category belongs to a skill GetSkillGear is called for.

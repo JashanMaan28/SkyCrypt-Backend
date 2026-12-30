@@ -40,14 +40,9 @@ func getKills(userProfile *skycrypttypes.Member) models.MiscKills {
 			continue
 		}
 
-		name := constants.MOB_NAMES[id]
-		if name == "" {
-			name = utility.TitleCase(id)
-		}
-
 		totalKills += int(amount)
 		kills = append(kills, models.MiscKill{
-			Name:   name,
+			Name:   MobName(id),
 			Amount: int(amount),
 		})
 	}
@@ -58,13 +53,8 @@ func getKills(userProfile *skycrypttypes.Member) models.MiscKills {
 		}
 
 		totalDeaths += int(amount)
-		name := constants.MOB_NAMES[id]
-		if name == "" {
-			name = utility.TitleCase(id)
-		}
-
 		deaths = append(deaths, models.MiscKill{
-			Name:   name,
+			Name:   MobName(id),
 			Amount: int(amount),
 		})
 	}

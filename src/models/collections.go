@@ -4,6 +4,14 @@ type CollectionsOutput struct {
 	Categories       map[string]CollectionCategory `json:"categories"`
 	TotalCollections int                           `json:"totalCollections"`
 	MaxedCollections int                           `json:"maxedCollections"`
+	// HiddenMembers have their collections API off, so the totals are missing what they collected.
+	HiddenMembers []CollectionsMember `json:"hiddenMembers"`
+}
+
+type CollectionsMember struct {
+	// UUID is only set while the name is still being looked up and Username is empty.
+	UUID     string `json:"uuid,omitempty"`
+	Username string `json:"username"`
 }
 
 type CollectionCategory struct {

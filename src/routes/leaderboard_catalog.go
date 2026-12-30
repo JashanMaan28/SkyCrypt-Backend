@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"skycrypt/src/constants"
+	"skycrypt/src/stats"
 	statsLeveling "skycrypt/src/stats/leveling"
 	"skycrypt/src/store"
 	"skycrypt/src/utility"
@@ -156,7 +157,8 @@ func describeBoard(key string) (boardInfo, bool) {
 		if parts[1] == "total" {
 			info.Name, info.order = "Total Pests", -1
 		} else {
-			info.Name = mobName(parts[1])
+			// Only pests the bestiary doesn't know keep the prefix.
+			info.Name = strings.TrimPrefix(stats.MobName("pest_"+parts[1]), "Pest ")
 		}
 	case "bestiary":
 		if len(parts) != 3 || (parts[1] != "kills" && parts[1] != "deaths") {
@@ -165,7 +167,7 @@ func describeBoard(key string) (boardInfo, bool) {
 		info.Category, info.Unit = parts[1], "amount"
 		switch {
 		case parts[2] != "total":
-			info.Name = mobName(parts[2])
+			info.Name = stats.MobName(parts[2])
 		case parts[1] == "kills":
 			info.Name, info.order = "Total Kills", -1
 		default:
@@ -176,14 +178,6 @@ func describeBoard(key string) (boardInfo, bool) {
 		return info, false
 	}
 	return info, info.Name != ""
-}
-
-// mobName names a mob on the kills, deaths and pests boards.
-func mobName(mob string) string {
-	if name, ok := constants.MOB_NAMES[mob]; ok {
-		return name
-	}
-	return utility.TitleCase(mob)
 }
 
 var kuudraOrder = []string{"none", "hot", "burning", "fiery", "infernal"}

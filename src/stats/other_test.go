@@ -1,6 +1,7 @@
 package stats
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
 	"slices"
@@ -92,5 +93,25 @@ func TestCollectionAmountsOfPendingNames(t *testing.T) {
 	want := []models.CollectionCategoryItemAmount{{Username: "Ann", Amount: 3}, {UUID: "b", Amount: 2}, {Username: "Unknown", Amount: 1}}
 	if !slices.Equal(got, want) {
 		t.Fatalf("amounts = %+v, want %+v", got, want)
+	}
+}
+
+func TestCollectionsNameMembersWithTheAPIOff(t *testing.T) {
+	var profile skycrypttypes.Profile
+	if err := json.Unmarshal([]byte(`{"members": {
+		"a": {"collection": {"WHEAT": 3}},
+		"b": {},
+		"c": {},
+		"new": {"collection": {}},
+		"invited": {"profile": {"coop_invitation": {"confirmed": false}}},
+		"left": {"profile": {"deletion_notice": {"timestamp": 1}}}
+	}}`), &profile); err != nil {
+		t.Fatal(err)
+	}
+	member := profile.Members["a"]
+	names := memberUsernameMap([]*models.MemberStats{{UUID: "a", Name: "Ann"}, {UUID: "b", Name: "Bob"}, {UUID: "c"}})
+	got := GetCollections(&member, &profile, names).HiddenMembers
+	if want := []models.CollectionsMember{{UUID: "c"}, {Username: "Bob"}}; !slices.Equal(got, want) {
+		t.Fatalf("hidden members = %+v, want %+v", got, want)
 	}
 }
