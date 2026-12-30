@@ -75,6 +75,25 @@ func TestApplyPetRarity(t *testing.T) {
 	}
 }
 
+func TestPetsWithoutScore(t *testing.T) {
+	maxed := models.PetLevel{Experience: 100, ExperienceForMaxLevel: 100}
+	for _, test := range []struct {
+		pet  models.ProcessedPet
+		want int
+	}{
+		{models.ProcessedPet{Type: "TIGER", Rarity: "LEGENDARY", Level: maxed}, 6},
+		{models.ProcessedPet{Type: "PHOENIX", Rarity: "SPECIAL", Level: maxed}, 0},
+		{models.ProcessedPet{Type: "PHOENIX", Rarity: "VERY_SPECIAL", Level: maxed}, 0},
+		{models.ProcessedPet{Type: "PHOENIX", Rarity: "LEGENDARY", Level: maxed}, 0},
+		{models.ProcessedPet{Type: "GOLD_GOLEM", Rarity: "VERY_SPECIAL", Level: maxed}, 0},
+		{models.ProcessedPet{Type: "EAGLE", Rarity: "LEGENDARY", Level: maxed}, 0},
+	} {
+		if got := GetPetScore([]models.ProcessedPet{test.pet}).Amount; got != test.want {
+			t.Errorf("%s %s gives %d pet score, want %d", test.pet.Rarity, test.pet.Type, got, test.want)
+		}
+	}
+}
+
 // Needs a NEU checkout, like TestActivePetStatsMatchesGetPets.
 func TestSupremeJerryUsesTheHighestNEURarity(t *testing.T) {
 	root := os.Getenv("NEU_REPO_ROOT")

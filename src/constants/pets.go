@@ -26,3 +26,7 @@ var PET_PARENTS = map[string]string{
 	"FROST_WISP":   "WISP",
 	"GLACIAL_WISP": "WISP",
 }
+
+// PETS_WITHOUT_SCORE give no pet score at any rarity. The Phoenix is Special or Very Special since 0.27.2, and those
+// never do, but a profile from before that still has an Epic or Legendary one.
+var PETS_WITHOUT_SCORE = []string{"EAGLE", "FRACTURED_MONTEZUMA_SOUL", "PHOENIX"}
